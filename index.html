@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSkillora — Viral Video Ideas in 5s</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Loading Screen -->
+<div id="loading-screen">
+    <div class="m-walk">M</div>
+    <div class="loading-text">Loading...</div>
+</div>
+
+<!-- Main App -->
+<div id="app" class="hidden">
+    <nav>
+        <div class="logo">M</div>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">How it works</a>
+            <a href="#">Sign in</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <h1>Turn Your Keyword Into a Viral Video Idea in 5 Seconds 🚀</h1>
+            <p>Scripts, thumbnails, hashtags & captions — ready for TikTok, Shorts, and Reels.</p>
+            <input type="text" id="keyword" placeholder="Enter your niche/keyword">
+            <button id="generate-btn">Generate Viral Ideas</button>
+        </section>
+
+        <section id="results" class="hidden">
+            <h2>Your Viral Video Ideas for <span id="kw-display"></span></h2>
+            <div class="cards" id="cards-container"></div>
+
+            <div class="thumbnail-box">
+                <h3>Thumbnail Preview</h3>
+                <canvas id="thumb-canvas" width="400" height="225"></canvas>
+                <button id="download-thumb">Download Thumbnail</button>
+            </div>
+
+            <div class="hashtags-box">
+                <h3>Caption & Hashtags</h3>
+                <textarea id="caption-text" readonly></textarea>
+                <button id="copy-caption">Copy All</button>
+            </div>
+
+            <div id="confetti" class="confetti hidden">🎉</div>
+        </section>
+    </main>
+
+    <footer>
+        ✨ Made by Manahil Altaf ✨ &nbsp;·&nbsp; <a href="#">Privacy</a> · <a href="#">Contact</a> · <a href="#">About</a>
+    </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+:root {
+    --bg-left: #ffd6e8; 
+    --bg-right: #e4d1ff; 
+    --accent: #7b4bff;
+    --muted: #444;
+}
+
+* { box-sizing: border-box; margin:0; padding:0; font-family: 'Poppins', sans-serif; }
+
+body, html { height: 100%; }
+
+.hidden { display: none; }
+
+#loading-screen {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; 
+    height: 100vh; background: linear-gradient(90deg, #ffd6e8 0%, #e4d1ff 100%);
+}
+
+.m-walk {
+    font-size: 80px; font-weight: 700; animation: walk 1s steps(6) infinite;
+}
+
+@keyframes walk {
+    0%{ transform: translateY(0); }
+    50%{ transform: translateY(-10px); }
+    100%{ transform: translateY(0); }
+}
+
+.loading-text { margin-top: 20px; font-size: 24px; color: #2d1b38; }
+
+body {
+    background: linear-gradient(90deg, #ffd6e8 0%, #e4d1ff 50%, #c6e0ff 100%);
+    min-height: 100vh; display: flex; flex-direction: column;
+}
+
+nav { display:flex; justify-content:space-between; padding:12px 24px; align-items:center; }
+
+.logo { font-size:28px; font-weight:700; }
+
+.nav-links a { margin-left:14px; text-decoration:none; color:var(--muted); font-weight:600; }
+
+main { flex:1; padding:24px; max-width:1000px; margin:0 auto; }
+
+.hero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; margin-top:40px; }
+
+#keyword { padding:12px; font-size:16px; border-radius:10px; border:none; width:300px; }
+
+#generate-btn { margin-top:12px; padding:12px 24px; border:none; border-radius:10px; background:linear-gradient(90deg,#9b6bff,#ff73c1); color:white; cursor:pointer; font-weight:700; }
+
+.cards { display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; justify-content:center; }
+
+.card { background:white; padding:12px; border-radius:10px; width:280px; box-shadow:0 6px 20px rgba(0,0,0,0.04); }
+
+.card h4 { font-weight:700; margin-bottom:6px; }
+
+.thumbnail-box, .hashtags-box { margin-top:20px; text-align:center; }
+
+#caption-text { width:100%; height:80px; border-radius:10px; padding:12px; border:1px solid rgba(0,0,0,0.08); }
+
+button { cursor:pointer; }
+
+footer { padding:14px; text-align:center; font-size:14px; color:#3a2c43; margin-top:20px; }
+
+.confetti { position:fixed; right:20px; bottom:20px; font-size:50px; opacity:0; transition:all 0.3s; }
+
+.confetti.show { opacity:1; }
+// Show loading screen then main app
+window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+        document.getElementById("loading-screen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+    }, 2000); // 2 sec loading
+});
+
+const generateBtn = document.getElementById("generate-btn");
+const cardsContainer = document.getElementById("cards-container");
+const resultsSection = document.getElementById("results");
+const kwDisplay = document.getElementById("kw-display");
+const thumbCanvas = document.getElementById("thumb-canvas");
+const downloadThumbBtn = document.getElementById("download-thumb");
+const captionText = document.getElementById("caption-text");
+const copyBtn = document.getElementById("copy-caption");
+const confetti = document.getElementById("confetti");
+
+const templates = [
+    { title: "{keyword}: 3 Quick Hacks That Actually Work", angle:"Surprising simple tricks + before/after", script:"Start with a quick problem. Show 3 steps in 5–8 seconds each. End with CTA." },
+    { title:"I tried {keyword} for 7 days — here's what happened", angle:"Personal experiment + quick results", script:"Hook: 'I tested {keyword} for 7 days'. Show day 1 vs day 7, short clips, final result, CTA." },
+    { title:"Top 5 {keyword} mistakes you must avoid", angle:"Authority + value-packed list", script:"Hook with common mistake, list 5 quick mistakes, end with tip & CTA." }
+];
+
+generateBtn.addEventListener("click", () => {
+    const kw = document.getElementById("keyword").value.trim();
+    if(!kw) return alert("Enter a keyword!");
+
+    kwDisplay.textContent = kw;
+
+    // Generate Cards
+    cardsContainer.innerHTML = "";
+    templates.forEach(t => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.innerHTML = `<h4>🎬 ${t.title.replace("{keyword}", kw)}</h4>
+                          <p>⭐ ${t.angle}</p>
+                          <p>${t.script.replace("{keyword}", kw)}</p>`;
+        cardsContainer.appendChild(card);
+    });
+
+    // Generate Thumbnail (canvas)
+    const ctx = thumbCanvas.getContext("2d");
+    ctx.fillStyle = "#ffd6e8";
+    ctx.fillRect(0,0, thumbCanvas.width, thumbCanvas.height);
+    ctx.fillStyle = "#2d1b38";
+    ctx.font = "bold 36px Poppins";
+    ctx.textAlign = "center";
+    ctx.fillText(kw, thumbCanvas.width/2, thumbCanvas.height/2);
+
+    // Caption & Hashtags
+    captionText.value = `${kw} tips in 30s — try this and tag me! 🔥 #Viral #Shorts #Trending`;
+
+    resultsSection.classList.remove("hidden");
+
+    // Show confetti
+    confetti.classList.add("show");
+    setTimeout(()=> confetti.classList.remove("show"), 3000);
+});
+
+// Download thumbnail
+downloadThumbBtn.addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.download = "thumbnail.png";
+    link.href = thumbCanvas.toDataURL();
+    link.click();
+});
+
+// Copy caption
+copyBtn.addEventListener("click", () => {
+    captionText.select();
+    document.execCommand("copy");
+    alert("Caption & hashtags copied!");
+});
